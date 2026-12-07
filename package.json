@@ -1,0 +1,5 @@
+{
+  "name": "event-gallery",
+  "private": true,
+  "workspaces": ["server", "contracts"]
+}
