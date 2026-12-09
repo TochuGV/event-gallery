@@ -1,0 +1,112 @@
+@startuml event-gallery
+
+hide empty members
+
+package identity {
+  enum AuthProvider {
+    GOOGLE
+    ANONYMOUS
+  }
+
+  class User {
+    - name?: string
+    - icon: URL
+    - authProvider: AuthProvider
+    + getDisplayName(): string
+    + getIcon(): URL
+  }
+}
+
+package albums {
+  enum Role {
+    GUEST
+    ADMIN
+    OWNER
+  }
+
+  enum FileType {
+    PHOTO
+    VIDEO
+    GIF
+  }
+
+  enum FileStatus {
+    PENDING
+    PROCESSING
+    COMPLETED
+    FAILED
+    DELETED
+  }
+
+  enum AlbumStatus {
+    ACTIVE
+    READONLY
+    DELETED
+  }
+
+  class UserAlbum {
+    - userId: string
+    - album: Album
+    - role: Role
+  }
+
+  class Album {
+    - name: string
+    - maxStorage: number
+    - files: List<File>
+    - statusHistory: List<AlbumStatusHistory>
+    + rename(newName: string): void
+    + getCurrentStatus(): AlbumStatusHistory
+    + canAccept(fileSize: number, storageUsed: number): boolean
+  }
+
+  class AlbumStatusHistory {
+    - status: AlbumStatus
+    - startedAt: Date
+    - endedAt?: Date
+    - userId?: string
+  }
+
+  class File {
+    - type: FileType
+    - mimeType: string
+    - duration?: number
+    - size: number
+    - originalKey: string
+    - thumbnailKey?: string
+    - previewKey?: string
+    - capturedAt?: Date
+    - userId: string
+    - album: Album
+    - statusHistory: List<FileStatusHistory>
+    + getCurrentStatus(): FileStatusHistory
+    + changeStatus(newStatus: FileStatus, userId?: string, reason?: string): void
+    + needsPreview(): boolean
+  }
+
+  class FileStatusHistory {
+    - status: FileStatus
+    - startedAt: Date
+    - endedAt?: Date
+    - reason?: string
+    - userId?: string
+  }
+}
+
+User -> AuthProvider
+
+Album -> "*" UserAlbum
+UserAlbum -> Role
+Album --> "*" File
+File --> "*" FileStatusHistory
+Album --> "*" AlbumStatusHistory
+File -> FileType
+FileStatusHistory -> FileStatus
+AlbumStatusHistory -> AlbumStatus
+
+UserAlbum ..> User
+File ..> User
+FileStatusHistory ..> User
+AlbumStatusHistory ..> User
+
+@enduml
